@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="ko">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Visual Interaction Design</title>
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <header class="site-header">
+      <a class="brand" href="index.html">VID</a>
+      <nav class="site-nav" aria-label="Main navigation">
+        <a href="list.html">Works</a>
+        <a href="01/index.html">01</a>
+      </nav>
+    </header>
+
+    <main>
+      <section class="hero" aria-labelledby="hero-title">
+        <div class="hero-art" aria-hidden="true">
+          <span class="axis axis-x"></span>
+          <span class="axis axis-y"></span>
+          <span class="shape shape-1"></span>
+          <span class="shape shape-2"></span>
+          <span class="shape shape-3"></span>
+          <span class="shape shape-4"></span>
+        </div>
+        <div class="hero-copy">
+          <p class="eyebrow">2025220042 Namgung Ryun</p>
+          <h1 id="hero-title">Visual Interaction Design</h1>
+          <p>
+            좌표, 공간, 색, 움직임을 실험하며 만든 정적 웹 아카이브입니다.
+            각 과제는 브라우저에서 바로 열 수 있도록 HTML로 구성했습니다.
+          </p>
+          <div class="hero-actions">
+            <a class="primary-link" href="list.html">작업 보기</a>
+            <a class="secondary-link" href="01/index.html">01 바로가기</a>
+          </div>
+        </div>
+      </section>
+
+      <section class="overview" aria-labelledby="overview-title">
+        <div>
+          <p class="section-kicker">Prototype direction</p>
+          <h2 id="overview-title">A static home for visual studies</h2>
+        </div>
+        <p>
+          Figma 프로토타입의 포스터형 분위기를 웹 레이아웃으로 옮겨,
+          첫 화면에서는 강한 그래픽 인상을 주고 다음 화면에서 과제 목록으로 이동합니다.
+        </p>
+      </section>
+
+      <section class="featured" aria-labelledby="featured-title">
+        <div class="section-heading">
+          <p class="section-kicker">Featured work</p>
+          <h2 id="featured-title">01 coordinate &amp; space</h2>
+        </div>
+        <a class="feature-card" href="01/index.html" aria-label="01 coordinate and space 열기">
+          <span class="feature-grid" aria-hidden="true">
+            <span></span><span></span><span></span><span></span>
+          </span>
+          <span class="feature-copy">
+            <strong>Coordinate &amp; Space</strong>
+            <small>Canvas drawing study</small>
+          </span>
+        </a>
+      </section>
+    </main>
+  </body>
+</html>
