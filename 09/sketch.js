@@ -1,130 +1,82 @@
-let capture;
-let prevFrame;
-let dots = [];
-let dotSize = 20;
-let cols, rows;
-let ready = false;
+let particles = [], ground = [];
+let bg = 20;
+const txt = "말은사람의입에서태어났다가사람의귀에서죽는다.하지만어떤말들은죽지않고사람의마음속으로들어가살아남는다.사람을좋아하는일이꼭울음으로여겨질때가많았다.일부러시작할수도없고그치려해도잘그쳐지지않는.흐르고흘러가다툭툭떨어지기도하며.일상의공간은어디로든떠날수있는출발점이되어주고여행의시간은그간우리가지나온익숙함들을가장눈부신것으로되돌려놓는다.떠나야돌아올수있다.";
+
 
 function setup() {
-  let winHeight = windowWidth * 240 / 320;
-  createCanvas(windowWidth, winHeight);
-  capture = createCapture(VIDEO, function() {
-    capture.size(320, 240);
-    capture.hide();
-    capture.loadPixels();
-    prevFrame = capture.get(0, 0, capture.width, capture.height);
-    prevFrame.loadPixels();
-    cols = ceil(width / dotSize);
-    rows = ceil(height / dotSize);
-    dots = [];
-    for (let i = 0; i < cols; i++) {
-      for (let j = 0; j < rows; j++) {
-        dots.push(new Dot(i * dotSize, j * dotSize));
-      }
-    }
-    ready = true;
-  });
-  capture.hide();
+  createCanvas(windowWidth, windowHeight);
+  textFont('serif'); textAlign(CENTER, CENTER); noStroke();
+  resetParticles(); 
 }
 
 function draw() {
-  background(0);
-  if (!ready) {
-    noStroke();
-    fill(255);
-    textAlign(CENTER, CENTER);
-    textSize(20);
-    text("카메라 로딩 중...", width / 2, height / 2);
-    return;
-  }
+  background(bg);
+  
+  let movingCount = 0;
 
-  capture.loadPixels();
-  prevFrame.loadPixels();
-  if (capture.pixels.length === 0 || prevFrame.pixels.length === 0) {
-    return;
-  }
-
-  let movingDots = [];
-
-  for (let i = 0; i < dots.length; i++) {
-    let cdot = dots[i];
-    cdot.moving = cdot.isMoving();
-    if (cdot.moving) {
-      cdot.d = dotSize * 2;
-      movingDots.push(cdot);
-    }
-    cdot.show();
-    cdot.update();
-  }
-
-
-  for (let i = 0; i < movingDots.length; i++) {
-    for (let j = i + 1; j < movingDots.length; j++) {
-      let a = movingDots[i];
-      let b = movingDots[j];
-      let d = dist(a.x, a.y, b.x, b.y);
-      let maxDist = dotSize * 5;
-      if (d < maxDist) {
-        let alpha = map(d, 0, maxDist, 200, 0);
+  for (let p of particles) {
+    p.up(); p.show();
+    let x = floor(p.x);
     
-        strokeWeight(map(d, 0, maxDist, 2.5, 0.5));
-        stroke(255, 220, 80, alpha);
-        line(a.x, a.y, b.x, b.y);
+    if (p.fall == 1) {
+      movingCount++; 
+      if (x >= 0 && x < width && p.y > ground[x]) {
+        p.y = ground[x]; p.fall = 0; 
+        for (let a = x - 15; a < x + 15; a++)
+          if (a >= 0 && a < width) ground[a] -= map(abs(a - x), 0, 15, 12, 0);
       }
     }
   }
 
-  noStroke();
-  prevFrame = capture.get(0, 0, capture.width, capture.height);
+  let waitingCount = 0;
+  for (let p of particles) {
+    if (p.fall == 0 && p.y < height / 2) waitingCount++;
+  }
+
+  if (movingCount == 0 && waitingCount == 0) {
+    resetParticles();
+  }
 }
 
-class Dot {
-  constructor(x, y) {
-    this.x = x;
-    this.y = y;
-    this.d = dotSize / 2;
-    this.moving = false;
-  }
+function resetParticles() {
+  particles = [];
+  ground = [];
+  for (let i = 0; i < width; i++) ground[i] = height - 30;
 
+  bg = color(random(20, 80), random(20, 80), random(20, 80));
+
+  let idx = 0, gap = 30;
+  for (let y = 100; y < height / 2; y += gap) {
+    for (let x = 100; x < width - 100; x += gap) {
+      particles.push(new Char(x, y, txt[idx++ % txt.length]));
+    }
+  }
+}
+
+function mousePressed() { drop(); }
+function mouseDragged() { drop(); }
+
+function drop() {
+  for (let p of particles) {
+    if (p.fall == 0 && dist(mouseX, mouseY, p.x, p.y) < 40) {
+      p.fall = 1;
+    }
+  }
+}
+
+class Char {
+  constructor(x, y, c) {
+    this.x = x; this.y = y; this.ch = c;
+    this.vx = random(-0.5, 0.5); this.vy = this.ang = 0;
+    this.rot = random(-3, 3); this.fall = 0;
+  }
   show() {
-    noStroke();
-    let r = this.d / 2;
-    drawingContext.save();
-    drawingContext.beginPath();
-    drawingContext.arc(this.x, this.y, r, 0, Math.PI * 2);
-    drawingContext.clip();
-    drawingContext.translate(width, 0);
-    drawingContext.scale(-1, 1);
-    drawingContext.drawImage(capture.elt, 0, 0, width, height);
-    drawingContext.restore();
-
-    if (this.moving) {
-      fill(255, 220, 0, 120);
-    } else {
-      fill(255, 130, 0, 100);
-    }
-    ellipse(this.x, this.y, this.d);
+    push(); translate(this.x, this.y); rotate(radians(this.ang));
+    fill(255, 220); textSize(20); text(this.ch, 0, 0); pop();
   }
-
-  update() {
-    if (this.d > dotSize / 2) {
-      this.d--;
+  up() {
+    if (this.fall == 1) {
+      this.vy += 0.4; this.x += this.vx; this.y += this.vy; this.ang += this.rot;
     }
-  }
-
-  isMoving() {
-    let cx = floor(map(this.x, 0, width, 0, capture.width));
-    let cy = floor(map(this.y, 0, height, 0, capture.height));
-    let index = (cx + cy * capture.width) * 4;
-    if (index >= capture.pixels.length || index >= prevFrame.pixels.length) {
-      return false;
-    }
-    let r = capture.pixels[index];
-    let g = capture.pixels[index + 1];
-    let b = capture.pixels[index + 2];
-    let pr = prevFrame.pixels[index];
-    let pg = prevFrame.pixels[index + 1];
-    let pb = prevFrame.pixels[index + 2];
-    return dist(r, g, b, pr, pg, pb) > 80;
   }
 }

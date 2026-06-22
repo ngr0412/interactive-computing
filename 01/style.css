@@ -51,8 +51,8 @@ a {
 
 .work-stack {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: clamp(12px, 1.8vw, 28px);
+  grid-template-columns: minmax(0, min(100%, 1224px));
+  justify-content: center;
   min-height: inherit;
   align-items: center;
 }
